@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Services\FcmNotificationService;
 
 class WmsController extends Controller
 {
@@ -174,6 +175,22 @@ class WmsController extends Controller
             $this->stock->shipTransfer(
                 $data['partId'], $data['sourceWh'], $data['destWh'], $qty,
                 $data['ref'] ?? null, $data['notes'] ?? null
+            );
+
+            $partCode = Part::where('id', $data['partId'])->value('sku') ?? $data['partId'];
+
+            app(FcmNotificationService::class)->sendToWarehouseAndAdmins(
+                destWarehouseId: (string) $data['destWh'],
+                branchTitle: 'Pengiriman Barang Masuk',
+                branchBody: "Ada pengiriman barang ({$partCode}, qty {$qty}) dari {$data['sourceWh']} ke {$data['destWh']}.",
+                adminTitle: 'Pengeluaran Barang Antar-Gudang',
+                adminBody: "{$data['sourceWh']} melakukan pengeluaran barang ({$partCode}, qty {$qty}) ke {$data['destWh']}.",
+                data: [
+                    'part_id'   => (string) $data['partId'],
+                    'source_wh' => (string) $data['sourceWh'],
+                    'dest_wh'   => (string) $data['destWh'],
+                    'type'      => 'stock_transfer',
+                ]
             );
 
             return response()->json([

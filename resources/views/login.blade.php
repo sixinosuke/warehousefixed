@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — PartHub WMS</title>
+    <title>Masuk — Kalla Beton</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -13,8 +13,8 @@
             <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/30">
                 <i class="fa-solid fa-gears text-2xl"></i>
             </div>
-            <h1 class="mt-3 text-2xl font-bold text-white">PartHub<span class="text-blue-400">WMS</span></h1>
-            <p class="text-sm text-slate-400">Fleet &amp; Heavy Parts</p>
+            <h1 class="mt-3 text-2xl font-bold text-white">Kalla<span class="text-blue-400">Beton</span></h1>
+            <p class="text-sm text-slate-400">Warehouse Manajemen Sistem</p>
         </div>
 
         <form method="POST" action="/login" class="bg-white rounded-2xl p-6 shadow-xl space-y-4">

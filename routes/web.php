@@ -6,6 +6,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\WmsController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DeviceTokenController;
 
 // ---------- Login (tamu) ----------
 Route::middleware('guest')->group(function () {
@@ -17,6 +18,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/', [AuthController::class, 'home']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/device-token', [DeviceTokenController::class, 'store'])
+        ->name('device-token.store');
 
     // ===== ADMIN PUSAT + ADMIN GUDANG CABANG: dashboard, master, transaksi, laporan =====
     // Pembatasan per gudang (hanya boleh menulis di gudang tugas) dicek di WmsController.

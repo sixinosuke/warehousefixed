@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PartHub WMS — Manajemen Sparepart Multi-Gudang</title>
+    <title>Kalla Beton — Manajemen Sparepart Multi-Gudang</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,8 +78,8 @@
                         <i class="fa-solid fa-gears text-sm"></i>
                     </div>
                     <div>
-                        <span class="font-bold text-white tracking-tight text-lg block leading-none">PartHub<span class="text-brand-500">WMS</span></span>
-                        <span class="text-[10px] text-slate-400 uppercase tracking-wider font-medium">Fleet & Heavy Parts</span>
+                        <span class="font-bold text-white tracking-tight text-lg block leading-none">Kalla<span class="text-brand-500">Beton</span></span>
+                        <span class="text-[10px] text-slate-400 uppercase tracking-wider font-medium">Warehouse Sistem</span>
                     </div>
                 </div>
                 <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
@@ -281,14 +281,14 @@
                             <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div class="relative">
                                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                                    <input type="text" id="matrix-search" oninput="renderMatrix()" placeholder="Cari SKU atau nama part..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                                    <input type="text" id="matrix-search" oninput="renderMatrix()" placeholder="Cari Code Item atau nama part..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
                                 </div>
                                 <select id="matrix-category" onchange="renderMatrix()" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
                                     <option value="ALL">Semua Kategori</option>
                                     <option value="Engine">Engine</option>
                                     <option value="Hydraulic">Hydraulic</option>
                                     <option value="Electrical">Electrical</option>
-                                    <option value="Undercarriage">Undercarriage</option>
+                                    <option value="Undercarriage">Ban</option>
                                     <option value="Filter">Filter</option>
                                     <option value="Oli & Pelumas">Oli & Pelumas</option>
                                 </select>
@@ -367,9 +367,25 @@
                                             <i class="fa-solid fa-plus text-[10px]"></i> Barang Baru
                                         </button>
                                     </div>
-                                    <select id="tx-part-id" onchange="updateTxStockPreview()" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
-                                        <!-- Populated by JS -->
-                                    </select>
+                                    <div class="relative">
+                                        <input type="hidden" id="tx-part-id" value="">
+                                        <input
+                                            type="text"
+                                            id="tx-part-search"
+                                            autocomplete="off"
+                                            placeholder="Ketik nama, kode, SKU, atau kategori sparepart..."
+                                            oninput="document.getElementById('tx-part-id').value=''; searchTransactionParts()"
+                                            onfocus="searchTransactionParts()"
+                                            onblur="setTimeout(() => { const box = document.getElementById('tx-part-suggestions'); if (!box.contains(document.activeElement)) box.classList.add('hidden'); }, 180)"
+                                            onkeydown="handleTransactionPartKeydown(event)"
+                                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"
+                                            aria-label="Cari sparepart"
+                                            aria-autocomplete="list"
+                                            aria-controls="tx-part-suggestions"
+                                        >
+                                        <div id="tx-part-suggestions" class="hidden absolute z-50 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg" role="listbox"></div>
+                                        <p class="mt-1 text-[11px] text-slate-500">Pilih salah satu barang yang terdaftar di Master Sparepart. Teks bebas tidak dapat digunakan.</p>
+                                    </div>
                                 </div>
 
                                 <!-- Warehouse Selection Grid -->
@@ -533,7 +549,7 @@
                                 <option value="Engine">Engine</option>
                                 <option value="Hydraulic">Hydraulic</option>
                                 <option value="Electrical">Electrical</option>
-                                <option value="Undercarriage">Undercarriage</option>
+                                <option value="Undercarriage">Ban</option>
                                 <option value="Filter">Filter</option>
                                 <option value="Oli & Pelumas">Oli & Pelumas</option>
                             </select>
@@ -559,7 +575,7 @@
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        <th class="py-3.5 px-4">Kode SKU</th>
+                                        <th class="py-3.5 px-4">Code Item</th>
                                         <th class="py-3.5 px-4">Nama Sparepart</th>
                                         <th class="py-3.5 px-4">Kategori</th>
                                         <th class="py-3.5 px-4">Satuan</th>
@@ -642,7 +658,7 @@
                 <input type="hidden" id="part-edit-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Part / SKU <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Code Item <span class="text-rose-500">*</span></label>
                         <input type="text" id="part-sku" required placeholder="Contoh: CAT-1R-0750" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 uppercase">
                     </div>
                     <div>
@@ -651,7 +667,7 @@
                             <option value="Engine">Engine</option>
                             <option value="Hydraulic">Hydraulic</option>
                             <option value="Electrical">Electrical</option>
-                            <option value="Undercarriage">Undercarriage</option>
+                            <option value="Undercarriage">Ban</option>
                             <option value="Filter">Filter</option>
                             <option value="Oli & Pelumas">Oli & Pelumas</option>
                         </select>
@@ -947,7 +963,7 @@
             switchTab('transactions');
             setTxType(type);
             if (partId) {
-                document.getElementById('tx-part-id').value = partId;
+                selectTransactionPart(partId);
             }
             if (sourceWh) {
                 document.getElementById('tx-source-wh').value = sourceWh;
@@ -1200,20 +1216,19 @@
         }
 
         function populateTransactionSelects() {
-            const partSelect = document.getElementById('tx-part-id');
-            const currentPartVal = partSelect.value;
+            const partIdInput = document.getElementById('tx-part-id');
+            const currentPartVal = partIdInput.value;
 
-            partSelect.innerHTML = appState.parts.map(p => 
-                `<option value="${p.id}">[${p.sku}] ${p.name} (${p.unit})</option>`
-            ).join('');
-
-            if (currentPartVal && appState.parts.some(p => p.id === currentPartVal)) {
-                partSelect.value = currentPartVal;
+            if (currentPartVal && appState.parts.some(p => String(p.id) === String(currentPartVal))) {
+                selectTransactionPart(currentPartVal, false);
+            } else if (currentPartVal) {
+                partIdInput.value = '';
+                document.getElementById('tx-part-search').value = '';
             }
 
-            // Setelah "Barang Baru" disimpan, langsung pilih barang tersebut
-            if (pendingSelectPartId && appState.parts.some(p => p.id === pendingSelectPartId)) {
-                partSelect.value = pendingSelectPartId;
+            // Setelah "Barang Baru" disimpan, langsung pilih barang tersebut.
+            if (pendingSelectPartId && appState.parts.some(p => String(p.id) === String(pendingSelectPartId))) {
+                selectTransactionPart(pendingSelectPartId, false);
                 pendingSelectPartId = null;
             }
 
@@ -1294,6 +1309,60 @@
             }
 
             updateTxStockPreview();
+        }
+
+
+        function selectTransactionPart(partId, refreshPreview = true) {
+            const part = appState.parts.find(p => String(p.id) === String(partId));
+            const idInput = document.getElementById('tx-part-id');
+            const searchInput = document.getElementById('tx-part-search');
+            const suggestions = document.getElementById('tx-part-suggestions');
+            if (!part) {
+                idInput.value = '';
+                searchInput.value = '';
+                if (suggestions) suggestions.classList.add('hidden');
+                if (refreshPreview) updateTxStockPreview();
+                return;
+            }
+            idInput.value = part.id;
+            searchInput.value = `[${part.sku}] ${part.name} (${part.unit})`;
+            suggestions.classList.add('hidden');
+            if (refreshPreview) updateTxStockPreview();
+        }
+
+        function searchTransactionParts() {
+            const input = document.getElementById('tx-part-search');
+            const box = document.getElementById('tx-part-suggestions');
+            const query = input.value.trim().toLowerCase();
+            const matches = appState.parts.filter(p => {
+                const haystack = [p.sku, p.name, p.category, p.unit, p.brand, p.code].filter(Boolean).join(' ').toLowerCase();
+                return !query || haystack.includes(query);
+            }).slice(0, 30);
+
+            if (!matches.length) {
+                box.innerHTML = `<div class="px-3.5 py-3 text-xs text-slate-500">Tidak ada sparepart yang cocok. Daftarkan barang terlebih dahulu di Master Sparepart.</div>`;
+            } else {
+                box.innerHTML = matches.map(p => `
+                    <button type="button" role="option" onclick="selectTransactionPart('${String(p.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" class="w-full text-left px-3.5 py-2.5 hover:bg-brand-50 border-b border-slate-100 last:border-0 focus:bg-brand-50 focus:outline-none">
+                        <div class="text-xs font-semibold text-slate-800">${escapeHtml(p.name)}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(p.sku || '-')} · ${escapeHtml(p.category || 'Tanpa kategori')} · ${escapeHtml(p.unit || '')}</div>
+                    </button>`).join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        function handleTransactionPartKeydown(event) {
+            if (event.key === 'Escape') {
+                document.getElementById('tx-part-suggestions').classList.add('hidden');
+                return;
+            }
+            if (event.key === 'Enter') {
+                const first = document.querySelector('#tx-part-suggestions button[role="option"]');
+                if (first && !document.getElementById('tx-part-suggestions').classList.contains('hidden')) {
+                    event.preventDefault();
+                    first.click();
+                }
+            }
         }
 
         function updateTxStockPreview() {
